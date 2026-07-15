@@ -1,0 +1,99 @@
+# ==========================================
+# AVPCM-ZT - Git Ignore
+# ==========================================
+
+# --------------------
+# Python
+# --------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# --------------------
+# Environment Variables
+# --------------------
+.env
+.env.*
+!.env.example
+
+# --------------------
+# IDE
+# --------------------
+.vscode/
+.idea/
+
+# --------------------
+# Logs
+# --------------------
+*.log
+logs/
+server-api/logs/
+
+# --------------------
+# Databases
+# --------------------
+*.db
+*.sqlite
+*.sqlite3
+
+# --------------------
+# Python Cache
+# --------------------
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --------------------
+# Build
+# --------------------
+build/
+dist/
+*.egg-info/
+
+# --------------------
+# Temporary Files
+# --------------------
+*.tmp
+*.temp
+
+# --------------------
+# Operating System
+# --------------------
+.DS_Store
+Thumbs.db
+
+# --------------------
+# Agent Runtime Files
+# --------------------
+agent/software_change.flag
+agent/tenant_binding.json
+
+# --------------------
+# Secrets
+# --------------------
+*.pem
+*.key
+
+# --------------------
+# Local Configuration
+# --------------------
+agent/agent_config.json
+
+# --------------------
+# Bytecode
+# --------------------
+*.pyc
+
+# --------------------
+# VS Code Workspace
+# --------------------
+*.code-workspace

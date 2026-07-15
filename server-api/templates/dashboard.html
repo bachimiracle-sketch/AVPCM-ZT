@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVPCM-ZT Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <h1 class="text-xl font-bold text-blue-400">AVPCM-ZT</h1>
+                <span class="text-sm text-gray-400">Zero Trust Security Platform</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/dashboard" class="text-blue-400 hover:text-blue-300">Dashboard</a>
+                <a href="/devices" class="text-gray-300 hover:text-white">Devices</a>
+                <a href="/policies" class="text-gray-300 hover:text-white">Policies</a>
+                <a href="/findings" class="text-gray-300 hover:text-white">Findings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <h2 class="text-2xl font-bold mb-6">Security Overview</h2>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-300">Total Devices</h3>
+                <p class="text-3xl font-bold text-blue-400" id="devices-count">{{ devices_count }}</p>
+                <p class="text-sm text-gray-400">Enrolled endpoints</p>
+            </div>
+
+            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-300">Open Findings</h3>
+                <p class="text-3xl font-bold text-red-400" id="findings-count">{{ findings_count }}</p>
+                <p class="text-sm text-gray-400">Vulnerabilities to fix</p>
+            </div>
+
+            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-300">Running Jobs</h3>
+                <p class="text-3xl font-bold text-yellow-400" id="jobs-count">{{ jobs_count }}</p>
+                <p class="text-sm text-gray-400">Active operations</p>
+            </div>
+
+            <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-300">System Status</h3>
+                <p class="text-3xl font-bold text-green-400">ONLINE</p>
+                <p class="text-sm text-gray-400">All systems operational</p>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-8">
+            <h3 class="text-xl font-semibold mb-4">Recent Activity</h3>
+            <div id="recent-activity" class="space-y-2">
+                <p class="text-gray-400">Loading recent activity...</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <h3 class="text-xl font-semibold mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="createPolicy()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                    Create New Policy
+                </button>
+                <button onclick="runScan()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                    Trigger Device Scan
+                </button>
+                <button onclick="viewReports()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded">
+                    Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load recent activity
+        async function loadActivity() {
+            try {
+                const response = await axios.get('/policies/list');
+                const policies = response.data.policies || [];
+                const activityDiv = document.getElementById('recent-activity');
+
+                if (policies.length === 0) {
+                    activityDiv.innerHTML = '<p class="text-gray-400">No policies created yet</p>';
+                    return;
+                }
+
+                const recentPolicies = policies.slice(0, 5);
+                activityDiv.innerHTML = recentPolicies.map(policy =>
+                    `<div class="flex justify-between items-center py-2 border-b border-gray-700">
+                        <span>Policy created: ${policy.name}</span>
+                        <span class="text-sm text-gray-400">${new Date().toLocaleDateString()}</span>
+                    </div>`
+                ).join('');
+            } catch (error) {
+                console.error('Error loading activity:', error);
+                document.getElementById('recent-activity').innerHTML =
+                    '<p class="text-red-400">Error loading recent activity</p>';
+            }
+        }
+
+        // Quick action functions
+        function createPolicy() {
+            window.location.href = '/policies';
+        }
+
+        function runScan() {
+            alert('Scan functionality would trigger a device scan job here');
+        }
+
+        function viewReports() {
+            alert('Report generation would open here');
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadActivity();
+        });
+    </script>
+</body>
+</html>

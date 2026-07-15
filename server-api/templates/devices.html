@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVPCM-ZT - Devices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <h1 class="text-xl font-bold text-blue-400">AVPCM-ZT</h1>
+                <span class="text-sm text-gray-400">Zero Trust Security Platform</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/dashboard" class="text-gray-300 hover:text-white">Dashboard</a>
+                <a href="/devices" class="text-blue-400 hover:text-blue-300">Devices</a>
+                <a href="/policies" class="text-gray-300 hover:text-white">Policies</a>
+                <a href="/findings" class="text-gray-300 hover:text-white">Findings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Device Management</h2>
+            <button onclick="enrollDevice()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                Enroll New Device
+            </button>
+        </div>
+
+        <!-- Devices Table -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-700">
+                <h3 class="text-lg font-semibold">Enrolled Devices</h3>
+            </div>
+            <div class="p-6">
+                <div id="devices-list" class="space-y-4">
+                    <p class="text-gray-400">Loading devices...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enrollment Modal -->
+    <div id="enrollment-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+        <div class="bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold mb-4">Enroll New Device</h3>
+            <form onsubmit="submitEnrollment(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Enrollment Key</label>
+                    <input type="text" id="enrollment-key" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Hostname</label>
+                    <input type="text" id="hostname" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">OS Version</label>
+                    <input type="text" id="os-version" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2">
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-gray-300 hover:text-white">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Enroll Device</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function loadDevices() {
+            try {
+                // For now, we'll simulate device data since we don't have a direct devices list endpoint
+                // In a real implementation, you'd call a /devices endpoint
+                const devicesList = document.getElementById('devices-list');
+                devicesList.innerHTML = `
+                    <div class="bg-gray-700 rounded p-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-semibold">dev_998a0e7143</h4>
+                                <p class="text-sm text-gray-400">Test Device - ACTIVE</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-green-600 text-xs px-2 py-1 rounded">ONLINE</span>
+                                <button onclick="viewDevice('dev_998a0e7143')" class="text-blue-400 hover:text-blue-300">View</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading devices:', error);
+                document.getElementById('devices-list').innerHTML =
+                    '<p class="text-red-400">Error loading devices</p>';
+            }
+        }
+
+        function enrollDevice() {
+            document.getElementById('enrollment-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('enrollment-modal').classList.add('hidden');
+        }
+
+        async function submitEnrollment(event) {
+            event.preventDefault();
+
+            const enrollmentKey = document.getElementById('enrollment-key').value;
+            const hostname = document.getElementById('hostname').value;
+            const osVersion = document.getElementById('os-version').value;
+
+            try {
+                const response = await axios.post('/agents/enroll', {
+                    enrollment_key: enrollmentKey,
+                    hostname: hostname,
+                    os_version: osVersion
+                });
+
+                if (response.data.ok) {
+                    alert(`Device enrolled successfully! Device ID: ${response.data.device_id}`);
+                    closeModal();
+                    loadDevices();
+                } else {
+                    alert(`Enrollment failed: ${response.data.error}`);
+                }
+            } catch (error) {
+                console.error('Enrollment error:', error);
+                alert('Enrollment failed. Check console for details.');
+            }
+        }
+
+        function viewDevice(deviceId) {
+            alert(`Device detail view for ${deviceId} would open here`);
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDevices();
+        });
+    </script>
+</body>
+</html>

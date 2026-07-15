@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVPCM-ZT - Findings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <h1 class="text-xl font-bold text-blue-400">AVPCM-ZT</h1>
+                <span class="text-sm text-gray-400">Zero Trust Security Platform</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/dashboard" class="text-gray-300 hover:text-white">Dashboard</a>
+                <a href="/devices" class="text-gray-300 hover:text-white">Devices</a>
+                <a href="/policies" class="text-gray-300 hover:text-white">Policies</a>
+                <a href="/findings" class="text-blue-400 hover:text-blue-300">Findings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Security Findings</h2>
+            <div class="flex space-x-2">
+                <select id="severity-filter" class="bg-gray-700 border border-gray-600 rounded px-3 py-2">
+                    <option value="">All Severities</option>
+                    <option value="CRITICAL">Critical</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                </select>
+                <select id="status-filter" class="bg-gray-700 border border-gray-600 rounded px-3 py-2">
+                    <option value="">All Status</option>
+                    <option value="OPEN">Open</option>
+                    <option value="RESOLVED">Resolved</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Findings Table -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-700">
+                <h3 class="text-lg font-semibold">Vulnerability Findings</h3>
+            </div>
+            <div class="p-6">
+                <div id="findings-list" class="space-y-4">
+                    <p class="text-gray-400">Loading findings...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allFindings = [];
+
+        async function loadFindings() {
+            try {
+                // For now, we'll simulate findings data since we don't have a direct findings list endpoint
+                // In a real implementation, you'd call a /findings endpoint
+                allFindings = [
+                    {
+                        finding_id: 'finding_001',
+                        cve: 'CVE-2024-1234',
+                        severity: 'HIGH',
+                        title: 'VLC Media Player Vulnerability',
+                        affected_component: 'VLC 3.0.21',
+                        device_id: 'dev_998a0e7143',
+                        state: 'OPEN',
+                        evidence: 'Installed version: 3.0.21'
+                    },
+                    {
+                        finding_id: 'finding_002',
+                        cve: 'CVE-2024-5678',
+                        severity: 'MEDIUM',
+                        title: 'Java Runtime Vulnerability',
+                        affected_component: 'Java 8 Update 401',
+                        device_id: 'dev_998a0e7143',
+                        state: 'RESOLVED',
+                        evidence: 'Installed version: 8u401'
+                    }
+                ];
+
+                displayFindings(allFindings);
+            } catch (error) {
+                console.error('Error loading findings:', error);
+                document.getElementById('findings-list').innerHTML =
+                    '<p class="text-red-400">Error loading findings</p>';
+            }
+        }
+
+        function displayFindings(findings) {
+            const findingsList = document.getElementById('findings-list');
+
+            if (findings.length === 0) {
+                findingsList.innerHTML = '<p class="text-gray-400">No findings found</p>';
+                return;
+            }
+
+            findingsList.innerHTML = findings.map(finding => {
+                const severityColor = getSeverityColor(finding.severity);
+                const statusColor = finding.state === 'OPEN' ? 'text-red-400' : 'text-green-400';
+
+                return `
+                    <div class="bg-gray-700 rounded p-4 border-l-4 ${severityColor.replace('text-', 'border-')}">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-semibold">${finding.cve}</h4>
+                                <p class="text-sm text-gray-400">${finding.title}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs px-2 py-1 rounded ${severityColor} bg-opacity-20">${finding.severity}</span>
+                                <span class="text-xs px-2 py-1 rounded ${statusColor} bg-opacity-20">${finding.state}</span>
+                            </div>
+                        </div>
+                        <p class="text-sm mb-2"><strong>Affected:</strong> ${finding.affected_component}</p>
+                        <p class="text-sm mb-2"><strong>Device:</strong> ${finding.device_id}</p>
+                        <p class="text-sm text-gray-400">${finding.evidence}</p>
+                        ${finding.state === 'OPEN' ?
+                            '<button onclick="createRemediationJob(\'' + finding.finding_id + '\')" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">Create Patch Job</button>' :
+                            ''
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getSeverityColor(severity) {
+            switch (severity) {
+                case 'CRITICAL': return 'text-red-500';
+                case 'HIGH': return 'text-orange-500';
+                case 'MEDIUM': return 'text-yellow-500';
+                case 'LOW': return 'text-blue-500';
+                default: return 'text-gray-500';
+            }
+        }
+
+        function filterFindings() {
+            const severityFilter = document.getElementById('severity-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+
+            let filtered = allFindings;
+
+            if (severityFilter) {
+                filtered = filtered.filter(f => f.severity === severityFilter);
+            }
+
+            if (statusFilter) {
+                filtered = filtered.filter(f => f.state === statusFilter);
+            }
+
+            displayFindings(filtered);
+        }
+
+        async function createRemediationJob(findingId) {
+            try {
+                const response = await axios.post('/jobs/generate-remediation', {
+                    finding_id: findingId
+                });
+
+                if (response.data.ok) {
+                    alert(`Remediation job created! Job ID: ${response.data.job_id}`);
+                    loadFindings(); // Refresh the list
+                } else {
+                    alert(`Failed to create remediation job: ${response.data.error}`);
+                }
+            } catch (error) {
+                console.error('Remediation job creation error:', error);
+                alert('Failed to create remediation job. Check console for details.');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('severity-filter').addEventListener('change', filterFindings);
+        document.getElementById('status-filter').addEventListener('change', filterFindings);
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFindings();
+        });
+    </script>
+</body>
+</html>

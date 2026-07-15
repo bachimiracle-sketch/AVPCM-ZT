@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVPCM-ZT - Policies</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <h1 class="text-xl font-bold text-blue-400">AVPCM-ZT</h1>
+                <span class="text-sm text-gray-400">Zero Trust Security Platform</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/dashboard" class="text-gray-300 hover:text-white">Dashboard</a>
+                <a href="/devices" class="text-gray-300 hover:text-white">Devices</a>
+                <a href="/policies" class="text-blue-400 hover:text-blue-300">Policies</a>
+                <a href="/findings" class="text-gray-300 hover:text-white">Findings</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Policy Management</h2>
+            <button onclick="createPolicy()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                Create New Policy
+            </button>
+        </div>
+
+        <!-- Policies List -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-700">
+                <h3 class="text-lg font-semibold">Security Policies</h3>
+            </div>
+            <div class="p-6">
+                <div id="policies-list" class="space-y-4">
+                    <p class="text-gray-400">Loading policies...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Policy Modal -->
+    <div id="policy-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+        <div class="bg-gray-800 rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">Create New Policy</h3>
+            <form onsubmit="submitPolicy(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Policy Name</label>
+                    <input type="text" id="policy-name" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Description</label>
+                    <textarea id="policy-description" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2" rows="3"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Compliance Rules</label>
+                    <div id="rules-container">
+                        <div class="rule-item bg-gray-700 p-4 rounded mb-3">
+                            <div class="grid grid-cols-2 gap-4 mb-3">
+                                <div>
+                                    <label class="block text-sm mb-1">Check Type</label>
+                                    <select class="check-type w-full bg-gray-600 border border-gray-500 rounded px-3 py-2">
+                                        <option value="firewall_enabled">Firewall Enabled</option>
+                                        <option value="antivirus_running">Antivirus Running</option>
+                                        <option value="auto_updates_enabled">Auto Updates Enabled</option>
+                                        <option value="blacklisted_software">Blacklisted Software</option>
+                                        <option value="disk_encryption_enabled">Disk Encryption</option>
+                                        <option value="rdp_disabled">RDP Disabled</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm mb-1">Mode</label>
+                                    <select class="mode w-full bg-gray-600 border border-gray-500 rounded px-3 py-2">
+                                        <option value="assess">Assess Only</option>
+                                        <option value="enforce">Enforce</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="button" onclick="removeRule(this)" class="text-red-400 hover:text-red-300 text-sm">Remove Rule</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="addRule()" class="bg-gray-600 hover:bg-gray-500 text-white px-3 py-1 rounded text-sm">
+                        Add Rule
+                    </button>
+                </div>
+
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-gray-300 hover:text-white">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Create Policy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function loadPolicies() {
+            try {
+                const response = await axios.get('/policies/list');
+                const policies = response.data.policies || [];
+                const policiesList = document.getElementById('policies-list');
+
+                if (policies.length === 0) {
+                    policiesList.innerHTML = '<p class="text-gray-400">No policies created yet</p>';
+                    return;
+                }
+
+                policiesList.innerHTML = policies.map(policy =>
+                    `<div class="bg-gray-700 rounded p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-semibold">${policy.name}</h4>
+                            <div class="flex space-x-2">
+                                <button onclick="assignPolicy('${policy.policy_id}')" class="text-blue-400 hover:text-blue-300 text-sm">Assign</button>
+                                <button onclick="viewPolicy('${policy.policy_id}')" class="text-gray-400 hover:text-white text-sm">View</button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-400">${policy.description || 'No description'}</p>
+                        <p class="text-xs text-gray-500 mt-1">${policy.rules?.length || 0} rules</p>
+                    </div>`
+                ).join('');
+            } catch (error) {
+                console.error('Error loading policies:', error);
+                document.getElementById('policies-list').innerHTML =
+                    '<p class="text-red-400">Error loading policies</p>';
+            }
+        }
+
+        function createPolicy() {
+            document.getElementById('policy-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('policy-modal').classList.add('hidden');
+        }
+
+        function addRule() {
+            const container = document.getElementById('rules-container');
+            const ruleHtml = `
+                <div class="rule-item bg-gray-700 p-4 rounded mb-3">
+                    <div class="grid grid-cols-2 gap-4 mb-3">
+                        <div>
+                            <label class="block text-sm mb-1">Check Type</label>
+                            <select class="check-type w-full bg-gray-600 border border-gray-500 rounded px-3 py-2">
+                                <option value="firewall_enabled">Firewall Enabled</option>
+                                <option value="antivirus_running">Antivirus Running</option>
+                                <option value="auto_updates_enabled">Auto Updates Enabled</option>
+                                <option value="blacklisted_software">Blacklisted Software</option>
+                                <option value="disk_encryption_enabled">Disk Encryption</option>
+                                <option value="rdp_disabled">RDP Disabled</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1">Mode</label>
+                            <select class="mode w-full bg-gray-600 border border-gray-500 rounded px-3 py-2">
+                                <option value="assess">Assess Only</option>
+                                <option value="enforce">Enforce</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeRule(this)" class="text-red-400 hover:text-red-300 text-sm">Remove Rule</button>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', ruleHtml);
+        }
+
+        function removeRule(button) {
+            button.closest('.rule-item').remove();
+        }
+
+        async function submitPolicy(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('policy-name').value;
+            const description = document.getElementById('policy-description').value;
+
+            const rules = [];
+            document.querySelectorAll('.rule-item').forEach(item => {
+                const checkType = item.querySelector('.check-type').value;
+                const mode = item.querySelector('.mode').value;
+                rules.push({
+                    check_type: checkType,
+                    mode: mode
+                });
+            });
+
+            try {
+                const response = await axios.post('/policies/create', {
+                    name: name,
+                    description: description,
+                    rules: rules
+                });
+
+                if (response.data.ok) {
+                    alert('Policy created successfully!');
+                    closeModal();
+                    loadPolicies();
+                } else {
+                    alert(`Policy creation failed: ${response.data.error}`);
+                }
+            } catch (error) {
+                console.error('Policy creation error:', error);
+                alert('Policy creation failed. Check console for details.');
+            }
+        }
+
+        function assignPolicy(policyId) {
+            const deviceId = prompt('Enter device ID to assign policy to:');
+            if (deviceId) {
+                assignPolicyToDevice(policyId, deviceId);
+            }
+        }
+
+        async function assignPolicyToDevice(policyId, deviceId) {
+            try {
+                const response = await axios.post('/policies/assign', {
+                    policy_id: policyId,
+                    device_id: deviceId
+                });
+
+                if (response.data.ok) {
+                    alert('Policy assigned successfully!');
+                } else {
+                    alert(`Policy assignment failed: ${response.data.error}`);
+                }
+            } catch (error) {
+                console.error('Policy assignment error:', error);
+                alert('Policy assignment failed. Check console for details.');
+            }
+        }
+
+        function viewPolicy(policyId) {
+            alert(`Policy detail view for ${policyId} would open here`);
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPolicies();
+        });
+    </script>
+</body>
+</html>

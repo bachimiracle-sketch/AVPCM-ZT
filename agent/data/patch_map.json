@@ -1,0 +1,290 @@
+[
+  {
+    "match_keywords": ["google chrome"],
+    "exclude_keywords": [],
+    "display_name": "Google Chrome",
+    "patch_method": "winget",
+    "winget_id": "Google.Chrome",
+    "choco_id": "googlechrome"
+  },
+  {
+    "match_keywords": ["microsoft edge"],
+    "exclude_keywords": ["webview2"],
+    "display_name": "Microsoft Edge",
+    "patch_method": "winget",
+    "winget_id": "Microsoft.Edge",
+    "choco_id": "microsoft-edge"
+  },
+  {
+    "match_keywords": ["webview2"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft Edge WebView2 Runtime",
+    "patch_method": "installer",
+    "installer_url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
+    "installer_args": ["/silent", "/install"],
+    "choco_id": "microsoft-edge-webview2-runtime"
+  },
+  {
+    "match_keywords": ["mozilla firefox"],
+    "exclude_keywords": [],
+    "display_name": "Mozilla Firefox",
+    "patch_method": "winget",
+    "winget_id": "Mozilla.Firefox",
+    "choco_id": "firefox"
+  },
+  {
+    "match_keywords": ["vlc media player", "vlc"],
+    "exclude_keywords": [],
+    "display_name": "VLC Media Player",
+    "patch_method": "winget",
+    "winget_id": "VideoLAN.VLC",
+    "choco_id": "vlc"
+  },
+  {
+    "match_keywords": ["java 8 update", "java(tm) se runtime", "java runtime environment"],
+    "exclude_keywords": ["development kit", "jdk"],
+    "display_name": "Java Runtime Environment 8",
+    "patch_method": "choco",
+    "choco_id": "javaruntime",
+    "winget_id": "Oracle.JavaRuntimeEnvironment"
+  },
+  {
+    "match_keywords": ["java(tm) se development kit 17", "jdk 17", "java se development kit 17"],
+    "exclude_keywords": [],
+    "display_name": "Oracle JDK 17",
+    "patch_method": "winget",
+    "winget_id": "Oracle.JDK.17",
+    "choco_id": "jdk17"
+  },
+  {
+    "match_keywords": ["java(tm) se development kit 21", "jdk 21"],
+    "exclude_keywords": [],
+    "display_name": "Oracle JDK 21",
+    "patch_method": "winget",
+    "winget_id": "Oracle.JDK.21",
+    "choco_id": "jdk21"
+  },
+  {
+    "match_keywords": ["docker desktop"],
+    "exclude_keywords": [],
+    "display_name": "Docker Desktop",
+    "patch_method": "winget",
+    "winget_id": "Docker.DockerDesktop",
+    "choco_id": "docker-desktop"
+  },
+  {
+    "match_keywords": ["vmware workstation"],
+    "exclude_keywords": ["player"],
+    "display_name": "VMware Workstation",
+    "patch_method": "choco",
+    "choco_id": "vmwareworkstation",
+    "winget_id": "VMware.WorkstationPro"
+  },
+  {
+    "match_keywords": ["vmware player"],
+    "exclude_keywords": [],
+    "display_name": "VMware Player",
+    "patch_method": "choco",
+    "choco_id": "vmwareplayer",
+    "winget_id": "VMware.WorkstationPlayer"
+  },
+  {
+    "match_keywords": ["winrar"],
+    "exclude_keywords": [],
+    "display_name": "WinRAR",
+    "patch_method": "winget",
+    "winget_id": "RARLab.WinRAR",
+    "choco_id": "winrar"
+  },
+  {
+    "match_keywords": ["7-zip", "7zip"],
+    "exclude_keywords": [],
+    "display_name": "7-Zip",
+    "patch_method": "winget",
+    "winget_id": "7zip.7zip",
+    "choco_id": "7zip"
+  },
+  {
+    "match_keywords": ["notepad++"],
+    "exclude_keywords": [],
+    "display_name": "Notepad++",
+    "patch_method": "winget",
+    "winget_id": "Notepad++.Notepad++",
+    "choco_id": "notepadplusplus"
+  },
+  {
+    "match_keywords": ["malwarebytes"],
+    "exclude_keywords": [],
+    "display_name": "Malwarebytes",
+    "patch_method": "winget",
+    "winget_id": "Malwarebytes.Malwarebytes",
+    "choco_id": "malwarebytes"
+  },
+  {
+    "match_keywords": ["google drive"],
+    "exclude_keywords": [],
+    "display_name": "Google Drive",
+    "patch_method": "winget",
+    "winget_id": "Google.GoogleDrive",
+    "choco_id": "googledrive"
+  },
+  {
+    "match_keywords": ["microsoft visual studio code", "vs code"],
+    "exclude_keywords": [],
+    "display_name": "Visual Studio Code",
+    "patch_method": "winget",
+    "winget_id": "Microsoft.VisualStudioCode",
+    "choco_id": "vscode"
+  },
+  {
+    "match_keywords": ["windows subsystem for linux", "wsl"],
+    "exclude_keywords": [],
+    "display_name": "Windows Subsystem for Linux",
+    "patch_method": "winget",
+    "winget_id": "Microsoft.WSL"
+  },
+  {
+    "match_keywords": ["zoom"],
+    "exclude_keywords": [],
+    "display_name": "Zoom",
+    "patch_method": "winget",
+    "winget_id": "Zoom.Zoom",
+    "choco_id": "zoom"
+  },
+  {
+    "match_keywords": ["slack"],
+    "exclude_keywords": [],
+    "display_name": "Slack",
+    "patch_method": "winget",
+    "winget_id": "SlackTechnologies.Slack",
+    "choco_id": "slack"
+  },
+  {
+    "match_keywords": ["python 3"],
+    "exclude_keywords": [],
+    "display_name": "Python 3",
+    "patch_method": "winget",
+    "winget_id": "Python.Python.3",
+    "choco_id": "python"
+  },
+  {
+    "match_keywords": ["git for windows", "git "],
+    "exclude_keywords": ["github"],
+    "display_name": "Git",
+    "patch_method": "winget",
+    "winget_id": "Git.Git",
+    "choco_id": "git"
+  },
+  {
+    "match_keywords": ["github desktop"],
+    "exclude_keywords": [],
+    "display_name": "GitHub Desktop",
+    "patch_method": "winget",
+    "winget_id": "GitHub.GitHubDesktop",
+    "choco_id": "github-desktop"
+  },
+  {
+    "match_keywords": ["node.js", "nodejs"],
+    "exclude_keywords": [],
+    "display_name": "Node.js",
+    "patch_method": "winget",
+    "winget_id": "OpenJS.NodeJS.LTS",
+    "choco_id": "nodejs-lts"
+  },
+  {
+    "match_keywords": ["putty"],
+    "exclude_keywords": [],
+    "display_name": "PuTTY",
+    "patch_method": "winget",
+    "winget_id": "PuTTY.PuTTY",
+    "choco_id": "putty"
+  },
+  {
+    "match_keywords": ["winscp"],
+    "exclude_keywords": [],
+    "display_name": "WinSCP",
+    "patch_method": "winget",
+    "winget_id": "WinSCP.WinSCP",
+    "choco_id": "winscp"
+  },
+  {
+    "match_keywords": ["postman"],
+    "exclude_keywords": [],
+    "display_name": "Postman",
+    "patch_method": "winget",
+    "winget_id": "Postman.Postman",
+    "choco_id": "postman"
+  },
+  {
+    "match_keywords": ["teams"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft Teams",
+    "patch_method": "winget",
+    "winget_id": "Microsoft.Teams",
+    "choco_id": "microsoft-teams"
+  },
+  {
+    "match_keywords": ["adobe acrobat reader", "acrobat reader"],
+    "exclude_keywords": ["pro", "standard"],
+    "display_name": "Adobe Acrobat Reader DC",
+    "patch_method": "choco",
+    "choco_id": "adobereader",
+    "winget_id": "Adobe.Acrobat.Reader.64-bit"
+  },
+  {
+    "match_keywords": ["adobe acrobat pro", "adobe acrobat standard"],
+    "exclude_keywords": [],
+    "display_name": "Adobe Acrobat Pro/Standard",
+    "patch_method": "not_supported",
+    "reason": "Adobe Acrobat Pro/Standard requires a paid license — update via Adobe Creative Cloud"
+  },
+  {
+    "match_keywords": ["microsoft office professional plus 2010", "microsoft office 2010"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft Office 2010",
+    "patch_method": "windows_update",
+    "note": "Office 2010 patches are delivered via Windows Update while support was active — EOL since Oct 2020, upgrade recommended"
+  },
+  {
+    "match_keywords": ["microsoft office professional plus 2013", "microsoft office 2013"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft Office 2013",
+    "patch_method": "windows_update",
+    "note": "Office 2013 EOL since Apr 2023 — upgrade to Microsoft 365 recommended"
+  },
+  {
+    "match_keywords": ["microsoft office professional plus 2016", "microsoft office 2016"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft Office 2016",
+    "patch_method": "windows_update"
+  },
+  {
+    "match_keywords": ["microsoft office professional plus 2019", "microsoft office 2019"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft Office 2019",
+    "patch_method": "windows_update"
+  },
+  {
+    "match_keywords": ["microsoft 365", "office 365"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft 365",
+    "patch_method": "not_supported",
+    "reason": "Microsoft 365 auto-updates via Click-to-Run — no manual patching needed"
+  },
+  {
+    "match_keywords": ["intel", "intel(r)"],
+    "exclude_keywords": [],
+    "display_name": "Intel Software",
+    "patch_method": "windows_update",
+    "note": "Intel driver/software updates delivered via Windows Update"
+  },
+  {
+    "match_keywords": ["microsoft visual c++ 2015", "microsoft visual c++ 2017",
+                       "microsoft visual c++ 2019", "microsoft visual c++ 2022"],
+    "exclude_keywords": [],
+    "display_name": "Microsoft Visual C++ Redistributable",
+    "patch_method": "winget",
+    "winget_id": "Microsoft.VCRedist.2022.x64",
+    "choco_id": "vcredist140"
+  }
+]
