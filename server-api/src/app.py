@@ -919,6 +919,66 @@ function animateNumber(el, target, suffix) {{
 }}
 window._animateKpi = animateNumber;
 </script>"""
+
+def policy_type_help_js() -> str:
+    return """
+const POLICY_TYPE_HINTS = {
+  disk_encryption: 'Verifies BitLocker is enabled on the system drive.',
+  rdp_disabled: 'Checks and disables Remote Desktop if not required.',
+  firewall: 'Ensures Windows Defender Firewall is active for all profiles.',
+  auto_updates: 'Ensures Windows Update is configured to install security patches automatically.',
+  patch_management: 'Verifies there are no pending Windows updates and installs missing updates.',
+  screen_lock: 'Verifies automatic screen lock timeout is configured.',
+  password_policy: 'Checks password complexity, length, and expiry settings.',
+  antivirus: 'Ensures endpoint antivirus is active and real-time protection is enabled.',
+  blacklisted_software: 'Detects applications that are forbidden by policy.',
+};
+function updatePolicyTypeHelp(el) {
+  const help = document.getElementById('p-type-help');
+  if (!help) return;
+  help.textContent = POLICY_TYPE_HINTS[el.value] || 'Select a policy type to view guidance.';
+}
+"""
+
+
+def policy_modal() -> str:
+    return """
+<!-- Policy Modal -->
+<div id="m-policy" class="cp-modal-bg hidden">
+  <div class="cp-modal">
+    <h3 class="t-heading text-lg mb-5" style="color:var(--charcoal)">Create Policy</h3>
+    <div style="margin-bottom:14px">
+      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Policy Name</label>
+      <input id="p-name" class="cp-input" placeholder="e.g. Firewall Enforcement">
+    </div>
+    <div style="margin-bottom:14px">
+      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Type</label>
+      <select id="p-type" class="cp-select" onchange="updatePolicyTypeHelp(this)">
+        <option value="">Select policy type</option>
+        <option value="disk_encryption">Disk Encryption (BitLocker)</option>
+        <option value="rdp_disabled">RDP Security</option>
+        <option value="firewall">Firewall Enforcement</option>
+        <option value="auto_updates">Auto Updates</option>
+        <option value="patch_management">Patch Management</option>
+        <option value="screen_lock">Screen Lock</option>
+        <option value="password_policy">Password Policy</option>
+        <option value="antivirus">Antivirus Protection</option>
+        <option value="blacklisted_software">Blacklisted Software</option>
+      </select>
+      <p id="p-type-help" class="text-xs" style="color:var(--muted);margin-top:10px;line-height:1.5;min-height:40px">Select a policy type to view guidance.</p>
+    </div>
+    <div style="margin-bottom:20px">
+      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Description</label>
+      <textarea id="p-desc" class="cp-input resize-none" style="height:70px" placeholder="Optional description"></textarea>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="doCreatePolicy()" class="cp-btn cp-btn-green flex-1">Create</button>
+      <button onclick="hideModal('m-policy')" class="cp-btn cp-btn-ghost flex-1">Cancel</button>
+    </div>
+  </div>
+</div>
+"""
+
 TOAST_JS = """
 const _toastContainer = document.createElement('div');
 _toastContainer.className = 'toast-container';
@@ -1605,36 +1665,7 @@ def dashboard():
   </div>
 </div>
 
-<!-- Policy Modal -->
-<div id="m-policy" class="cp-modal-bg hidden">
-  <div class="cp-modal">
-    <h3 class="t-heading text-lg mb-5" style="color:var(--charcoal)">Create Policy</h3>
-    <div style="margin-bottom:14px">
-      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Policy Name</label>
-      <input id="p-name" class="cp-input" placeholder="e.g. Firewall Enforcement">
-    </div>
-    <div style="margin-bottom:14px">
-      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Type</label>
-      <select id="p-type" class="cp-select">
-        <option value="">Select policy type</option>
-        <option value="disk_encryption">Disk Encryption (BitLocker)</option>
-        <option value="rdp_disabled">RDP Security</option>
-        <option value="firewall">Firewall Enforcement</option>
-        <option value="auto_updates">Auto Updates</option>
-        <option value="screen_lock">Screen Lock</option>
-        <option value="password_policy">Password Policy</option>
-      </select>
-    </div>
-    <div style="margin-bottom:20px">
-      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Description</label>
-      <textarea id="p-desc" class="cp-input resize-none" style="height:70px" placeholder="Optional description"></textarea>
-    </div>
-    <div class="flex gap-3">
-      <button onclick="doCreatePolicy()" class="cp-btn cp-btn-green flex-1">Create</button>
-      <button onclick="hideModal('m-policy')" class="cp-btn cp-btn-ghost flex-1">Cancel</button>
-    </div>
-  </div>
-</div>
+{policy_modal()}
 
 <!-- Job Modal -->
 <div id="m-job" class="cp-modal-bg hidden">
@@ -1821,12 +1852,15 @@ function doEnroll() {{
     }}).catch(e=>{{toast(e.response?.data?.detail||'Failed','err'); btn.textContent='Generate Key'; btn.disabled=false;}});
 }}
 
+{policy_type_help_js()}
 function doCreatePolicy() {{
+
   const name=document.getElementById('p-name').value.trim(), type=document.getElementById('p-type').value, desc=document.getElementById('p-desc').value.trim();
   if(!name||!type){{toast('Name and type required','err');return;}}
-  axios.post('/api/dashboard/policies/create',null,{{params:{{name,description:desc||'Policy: '+type}}}})
+  axios.post('/api/dashboard/policies/create',null,{{params:{{name,description:desc||'Policy: '+type,policy_type:type}}}})
     .then(r=>{{hideModal('m-policy');loadAll();toast('Policy "'+r.data.name+'" created');
       document.getElementById('p-name').value=''; document.getElementById('p-type').value=''; document.getElementById('p-desc').value='';
+      updatePolicyTypeHelp(document.getElementById('p-type'));
     }}).catch(e=>toast(e.response?.data?.detail||'Failed','err'));
 }}
 
@@ -2493,6 +2527,10 @@ def policies_page():
         <p class="text-xs" style="color:var(--muted)">Ensures Windows Update is configured to automatically install security patches.</p>
       </div>
       <div class="p-4" style="border:1px solid var(--border);border-radius:8px;border-left:3px solid var(--red)">
+        <p class="t-label mb-1" style="color:var(--red)">Patch Management</p>
+        <p class="text-xs" style="color:var(--muted)">Verifies there are no pending Windows updates and can install missing updates automatically.</p>
+      </div>
+      <div class="p-4" style="border:1px solid var(--border);border-radius:8px;border-left:3px solid var(--red)">
         <p class="t-label mb-1" style="color:var(--red)">Screen Lock</p>
         <p class="text-xs" style="color:var(--muted)">Verifies automatic screen lock timeout is configured. Prevents unauthorized physical access.</p>
       </div>
@@ -2500,40 +2538,19 @@ def policies_page():
         <p class="t-label mb-1" style="color:var(--red)">Password Policy</p>
         <p class="text-xs" style="color:var(--muted)">Checks minimum password length, complexity, and expiry. Aligned with NDPA and NIST guidelines.</p>
       </div>
+      <div class="p-4" style="border:1px solid var(--border);border-radius:8px;border-left:3px solid var(--red)">
+        <p class="t-label mb-1" style="color:var(--red)">Antivirus Protection</p>
+        <p class="text-xs" style="color:var(--muted)">Ensures endpoint antivirus is active and real-time protection is enabled.</p>
+      </div>
+      <div class="p-4" style="border:1px solid var(--border);border-radius:8px;border-left:3px solid var(--red)">
+        <p class="t-label mb-1" style="color:var(--red)">Blacklisted Software</p>
+        <p class="text-xs" style="color:var(--muted)">Detects and removes applications that are forbidden by policy.</p>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Create Policy Modal -->
-<div id="m-policy" class="cp-modal-bg hidden">
-  <div class="cp-modal">
-    <h3 class="t-heading text-lg mb-5" style="color:var(--charcoal)">Create Policy</h3>
-    <div style="margin-bottom:14px">
-      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Policy Name</label>
-      <input id="p-name" class="cp-input" placeholder="e.g. Firewall Enforcement">
-    </div>
-    <div style="margin-bottom:14px">
-      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Type</label>
-      <select id="p-type" class="cp-select">
-        <option value="">Select type</option>
-        <option value="disk_encryption">Disk Encryption</option>
-        <option value="rdp_disabled">RDP Security</option>
-        <option value="firewall">Firewall Enforcement</option>
-        <option value="auto_updates">Auto Updates</option>
-        <option value="screen_lock">Screen Lock</option>
-        <option value="password_policy">Password Policy</option>
-      </select>
-    </div>
-    <div style="margin-bottom:20px">
-      <label class="t-label" style="color:var(--muted);display:block;margin-bottom:6px">Description</label>
-      <textarea id="p-desc" class="cp-input resize-none" style="height:70px" placeholder="Optional"></textarea>
-    </div>
-    <div class="flex gap-3">
-      <button onclick="doCreatePolicy()" class="cp-btn cp-btn-red flex-1">Create</button>
-      <button onclick="hideModal('m-policy')" class="cp-btn cp-btn-ghost flex-1">Cancel</button>
-    </div>
-  </div>
-</div>
+{policy_modal()}
 
 <!-- Assign Device Modal -->
 <div id="m-assign" class="cp-modal-bg hidden">
@@ -2655,12 +2672,14 @@ function openDetail(id, name, desc) {{
   }});
 }}
 
+{policy_type_help_js()}
 function doCreatePolicy() {{
   const name=document.getElementById('p-name').value.trim(), type=document.getElementById('p-type').value, desc=document.getElementById('p-desc').value.trim();
   if(!name||!type){{toast('Name and type required','err');return;}}
-  axios.post('/api/dashboard/policies/create',null,{{params:{{name,description:desc||'Policy: '+type}}}})
+  axios.post('/api/dashboard/policies/create',null,{{params:{{name,description:desc||'Policy: '+type,policy_type:type}}}})
     .then(r=>{{hideModal('m-policy');loadPolicies();toast('Policy created');
       document.getElementById('p-name').value=''; document.getElementById('p-type').value=''; document.getElementById('p-desc').value='';
+      updatePolicyTypeHelp(document.getElementById('p-type'));
     }}).catch(e=>toast(e.response?.data?.detail||'Failed','err'));
 }}
 

@@ -284,25 +284,41 @@ def get_policy_devices(policy_id: str, request: Request, db: Session = Depends(g
 
 # Maps policy display name keywords to their compliance check_type and default mode
 POLICY_TYPE_MAP = {
-    "disk_encryption":  "disk_encryption_enabled",
-    "bitlocker":        "disk_encryption_enabled",
-    "encryption":       "disk_encryption_enabled",
-    "rdp":              "rdp_disabled",
-    "rdp_disabled":     "rdp_disabled",
-    "remote desktop":   "rdp_disabled",
-    "remote":           "rdp_disabled",
-    "firewall":         "firewall_enabled",
-    "auto_update":      "auto_updates_enabled",
-    "auto_updates":     "auto_updates_enabled",
-    "windows update":   "auto_updates_enabled",
-    "update":           "auto_updates_enabled",
-    "screen_lock":      "screen_lock",
-    "screen lock":      "screen_lock",
-    "screensaver":      "screen_lock",
-    "password":         "password_policy",
-    "password_policy":  "password_policy",
-    "antivirus":        "antivirus_running",
-    "blacklist":        "blacklisted_software",
+    "disk_encryption":       "disk_encryption_enabled",
+    "bitlocker":             "disk_encryption_enabled",
+    "encryption":            "disk_encryption_enabled",
+    "device encryption":     "disk_encryption_enabled",
+    "rdp":                   "rdp_disabled",
+    "rdp_disabled":          "rdp_disabled",
+    "remote desktop":        "rdp_disabled",
+    "remote access":         "rdp_disabled",
+    "remote":                "rdp_disabled",
+    "firewall":              "firewall_enabled",
+    "firewall_enabled":      "firewall_enabled",
+    "auto_update":           "auto_updates_enabled",
+    "auto_updates":          "auto_updates_enabled",
+    "windows update":        "auto_updates_enabled",
+    "update":                "auto_updates_enabled",
+    "windows updates":       "auto_updates_enabled",
+    "patch":                 "patch_management",
+    "patch_management":      "patch_management",
+    "patches":               "patch_management",
+    "security update":       "patch_management",
+    "software update":       "patch_management",
+    "screen_lock":           "screen_lock",
+    "screen lock":           "screen_lock",
+    "screensaver":           "screen_lock",
+    "password":              "password_policy",
+    "password_policy":       "password_policy",
+    "password rules":        "password_policy",
+    "antivirus":             "antivirus_running",
+    "antivirus_running":     "antivirus_running",
+    "antimalware":           "antivirus_running",
+    "malware":               "antivirus_running",
+    "defender":              "antivirus_running",
+    "blacklist":             "blacklisted_software",
+    "blocklist":             "blacklisted_software",
+    "blacklisted_software":  "blacklisted_software",
 }
 
 def _infer_check_type(name: str) -> str | None:
@@ -313,8 +329,15 @@ def _infer_check_type(name: str) -> str | None:
             return check_type
     return None
 
+
+def _get_check_type(policy_type: str | None) -> str | None:
+    """Map an explicit policy_type value to a compliance check_type."""
+    if not policy_type:
+        return None
+    return POLICY_TYPE_MAP.get(policy_type.lower())
+
 @router.post("/policies/create")
-def create_policy_ui(request: Request, name: str, description: str = "", policy_scope: str = "group", db: Session = Depends(get_db)):
+def create_policy_ui(request: Request, name: str, description: str = "", policy_type: Optional[str] = None, type: Optional[str] = None, policy_scope: str = "group", db: Session = Depends(get_db)):
     scope = _get_scope(request)
     try:
         policy_id = str(uuid.uuid4())
@@ -326,8 +349,9 @@ def create_policy_ui(request: Request, name: str, description: str = "", policy_
             group_id = None
         db.execute(text("INSERT INTO policies (policy_id, name, description, policy_scope, group_id, created_at, updated_at, status) VALUES (:pid, :name, :desc, :scope, :gid, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ACTIVE')"), {"pid": policy_id, "name": name, "desc": description, "scope": actual_scope, "gid": group_id})
 
-        # Auto-insert the matching compliance rule based on policy name
-        check_type = _infer_check_type(name)
+        # Auto-insert the matching compliance rule based on explicit type or policy name
+        selected_type = policy_type or type
+        check_type = _get_check_type(selected_type) or _infer_check_type(name)
         if check_type:
             rule_id = str(uuid.uuid4())
             db.execute(text("""
@@ -336,7 +360,7 @@ def create_policy_ui(request: Request, name: str, description: str = "", policy_
             """), {"rid": rule_id, "pid": policy_id, "check_type": check_type})
             print(f"[policy] Auto-inserted rule: {check_type} for policy {name}")
         else:
-            print(f"[policy] No auto-rule for policy name: {name} — add rules manually via API")
+            print(f"[policy] No auto-rule for policy name or type: {name} / {selected_type} — add rules manually via API")
 
         db.commit()
         return {"policy_id": policy_id, "name": name, "policy_scope": actual_scope, "check_type": check_type, "message": "Policy created" + (f" with rule: {check_type}" if check_type else " (no matching rule — assign rules via API)")}

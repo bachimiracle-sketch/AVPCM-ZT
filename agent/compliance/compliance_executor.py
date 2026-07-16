@@ -5,6 +5,7 @@ from compliance.checks.blacklist import check_blacklist
 from compliance.checks.disk_encryption import check_disk_encryption
 from compliance.checks.rdp_disabled import check_rdp_disabled
 from compliance.checks.password_policy import check_password_policy
+from compliance.checks.patch_management import check_patch_management
 try:
     from compliance.checks.screen_lock import check_screen_lock
 except ImportError:
@@ -20,6 +21,7 @@ CHECK_REGISTRY = {
     "disk_encryption_enabled": check_disk_encryption,
     "rdp_disabled":          check_rdp_disabled,
     "password_policy":       check_password_policy,
+    "patch_management":      check_patch_management,
     "screen_lock":           check_screen_lock,
 }
 
